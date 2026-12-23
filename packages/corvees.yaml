@@ -1,0 +1,176 @@
+# Corvées des enfants : mise de table + lave-vaisselle
+# À copier dans /config/packages/corvees.yaml
+# Remplacer Alice/alice et Bob/bob par vos prénoms (voir le README).
+
+counter:
+  table_alice:
+    name: Compteur table Alice
+    initial: 0
+    step: 1
+  table_bob:
+    name: Compteur table Bob
+    initial: 0
+    step: 1
+  vaisselle_alice:
+    name: Compteur vaisselle Alice
+    initial: 0
+    step: 1
+  vaisselle_bob:
+    name: Compteur vaisselle Bob
+    initial: 0
+    step: 1
+
+# Cases à cocher : les repas pour lesquels il faut mettre la table
+input_boolean:
+  lundi_midi:
+    name: "Lundi — Midi"
+  lundi_soir:
+    name: "Lundi — Soir"
+  mardi_midi:
+    name: "Mardi — Midi"
+  mardi_soir:
+    name: "Mardi — Soir"
+  mercredi_midi:
+    name: "Mercredi — Midi"
+  mercredi_soir:
+    name: "Mercredi — Soir"
+  jeudi_midi:
+    name: "Jeudi — Midi"
+  jeudi_soir:
+    name: "Jeudi — Soir"
+  vendredi_midi:
+    name: "Vendredi — Midi"
+  vendredi_soir:
+    name: "Vendredi — Soir"
+  samedi_midi:
+    name: "Samedi — Midi"
+  samedi_soir:
+    name: "Samedi — Soir"
+  dimanche_midi:
+    name: "Dimanche — Midi"
+  dimanche_soir:
+    name: "Dimanche — Soir"
+  # Départage en cas d'égalité : allumé si Bob a vidé le lave-vaisselle en dernier
+  dernier_vaisselle_bob:
+    name: "Dernier à avoir fait la vaisselle : Bob"
+    icon: mdi:dishwasher
+
+# Résultat du tirage : le prénom désigné pour chaque repas
+input_text:
+  lundi_midi:
+    name: "Résultat — Lundi midi"
+  lundi_soir:
+    name: "Résultat — Lundi soir"
+  mardi_midi:
+    name: "Résultat — Mardi midi"
+  mardi_soir:
+    name: "Résultat — Mardi soir"
+  mercredi_midi:
+    name: "Résultat — Mercredi midi"
+  mercredi_soir:
+    name: "Résultat — Mercredi soir"
+  jeudi_midi:
+    name: "Résultat — Jeudi midi"
+  jeudi_soir:
+    name: "Résultat — Jeudi soir"
+  vendredi_midi:
+    name: "Résultat — Vendredi midi"
+  vendredi_soir:
+    name: "Résultat — Vendredi soir"
+  samedi_midi:
+    name: "Résultat — Samedi midi"
+  samedi_soir:
+    name: "Résultat — Samedi soir"
+  dimanche_midi:
+    name: "Résultat — Dimanche midi"
+  dimanche_soir:
+    name: "Résultat — Dimanche soir"
+
+template:
+  - sensor:
+      - name: "Corvée midi aujourd'hui"
+        unique_id: corvee_midi_aujourdhui
+        state: >
+          {% set jours = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] %}
+          {{ states('input_text.' ~ jours[now().weekday()] ~ '_midi') }}
+      - name: "Corvée soir aujourd'hui"
+        unique_id: corvee_soir_aujourdhui
+        state: >
+          {% set jours = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] %}
+          {{ states('input_text.' ~ jours[now().weekday()] ~ '_soir') }}
+      - name: "Prochain lave-vaisselle"
+        unique_id: prochain_lave_vaisselle
+        icon: mdi:dishwasher
+        state: >
+          {% set a = states('counter.vaisselle_alice') | int(0) %}
+          {% set b = states('counter.vaisselle_bob') | int(0) %}
+          {% if a < b %}Alice
+          {% elif b < a %}Bob
+          {% elif is_state('input_boolean.dernier_vaisselle_bob', 'on') %}Alice
+          {% else %}Bob
+          {% endif %}
+
+script:
+  generer_semaine:
+    alias: Générer le planning de la semaine
+    sequence:
+      - action: pyscript.generer_planning_semaine
+
+  reset_semaine:
+    alias: Cocher tous les repas de la semaine
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - input_boolean.lundi_midi
+            - input_boolean.lundi_soir
+            - input_boolean.mardi_midi
+            - input_boolean.mardi_soir
+            - input_boolean.mercredi_midi
+            - input_boolean.mercredi_soir
+            - input_boolean.jeudi_midi
+            - input_boolean.jeudi_soir
+            - input_boolean.vendredi_midi
+            - input_boolean.vendredi_soir
+            - input_boolean.samedi_midi
+            - input_boolean.samedi_soir
+            - input_boolean.dimanche_midi
+            - input_boolean.dimanche_soir
+
+  reset_compteurs:
+    alias: Réinitialiser les compteurs de table
+    sequence:
+      - action: counter.reset
+        target:
+          entity_id:
+            - counter.table_alice
+            - counter.table_bob
+
+  vaisselle_fait_alice:
+    alias: "Vaisselle faite par Alice"
+    sequence:
+      - action: counter.increment
+        target:
+          entity_id: counter.vaisselle_alice
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.dernier_vaisselle_bob
+
+  vaisselle_fait_bob:
+    alias: "Vaisselle faite par Bob"
+    sequence:
+      - action: counter.increment
+        target:
+          entity_id: counter.vaisselle_bob
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.dernier_vaisselle_bob
+
+  reset_compteurs_vaisselle:
+    alias: Réinitialiser les compteurs de vaisselle
+    sequence:
+      - action: counter.reset
+        target:
+          entity_id:
+            - counter.vaisselle_alice
+            - counter.vaisselle_bob

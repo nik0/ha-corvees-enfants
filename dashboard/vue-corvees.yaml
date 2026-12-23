@@ -1,0 +1,285 @@
+# Vue Lovelace à coller dans l'éditeur de vue (mode YAML). Voir le README.
+title: Corvées
+path: corvees
+icon: mdi:silverware-fork-knife
+type: sections
+max_columns: 4
+sections:
+- type: grid
+  cards:
+  - type: heading
+    heading: Aujourd'hui
+  - type: horizontal-stack
+    cards:
+    - type: tile
+      entity: sensor.corvee_midi_aujourd_hui
+      name: ☀️ Midi
+      icon: mdi:white-balance-sunny
+      vertical: true
+      card_mod:
+        style:
+          ha-card: |
+            ha-card {
+              --primary-text-color: #f3f1ee !important;
+              --secondary-text-color: #f3f1ee !important;
+              color: #f3f1ee !important;
+              height: 160px;
+              border-radius: 20px;
+              background: #3b3933 !important;
+              border: 1px solid rgba(196, 138, 53, 0.3) !important;
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+              transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+              overflow: hidden;
+            }
+            ha-card:hover {
+              transform: translateY(-4px) scale(1.02);
+              background: #424039 !important;
+              box-shadow: 0 12px 28px rgba(196, 138, 53, 0.25);
+              border-color: rgba(196, 138, 53, 0.55) !important;
+            }
+            .tile-info { justify-content: center; }
+            state-badge, ha-tile-icon {
+              --mdc-icon-size: 44px;
+              --tile-icon-size: 44px;
+            }
+            @keyframes sun-spin {
+              0% { transform: rotate(0deg); }
+              100% { transform: rotate(360deg); }
+            }
+            ha-tile-icon ha-icon {
+              animation: sun-spin 25s linear infinite !important;
+              transform-origin: center;
+              color: #c48a35 !important;
+              filter: drop-shadow(0 0 6px rgba(196, 138, 53, 0.5));
+            }
+          ha-tile-info$: |
+            .primary { font-size: 20px; font-weight: 600; color: #f3f1ee; }
+            .secondary {
+              font-size: 32px !important;
+              font-weight: bold !important;
+              line-height: 1.2 !important;
+              color: #c48a35 !important;
+            }
+    - type: tile
+      entity: sensor.corvee_soir_aujourd_hui
+      name: 🌙 Soir
+      icon: mdi:weather-night
+      vertical: true
+      card_mod:
+        style:
+          ha-card: |
+            ha-card {
+              --primary-text-color: #f3f1ee !important;
+              --secondary-text-color: #f3f1ee !important;
+              color: #f3f1ee !important;
+              height: 160px;
+              border-radius: 20px;
+              background: #3b3933 !important;
+              border: 1px solid rgba(154, 99, 127, 0.3) !important;
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+              transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+              overflow: hidden;
+            }
+            ha-card:hover {
+              transform: translateY(-4px) scale(1.02);
+              background: #424039 !important;
+              box-shadow: 0 12px 28px rgba(154, 99, 127, 0.25);
+              border-color: rgba(154, 99, 127, 0.55) !important;
+            }
+            .tile-info { justify-content: center; }
+            state-badge, ha-tile-icon {
+              --mdc-icon-size: 44px;
+              --tile-icon-size: 44px;
+            }
+            @keyframes moon-float {
+              0%, 100% { transform: translateY(0px) rotate(-6deg); filter: drop-shadow(0 0 4px rgba(154, 99, 127, 0.4)); }
+              50% { transform: translateY(-4px) rotate(6deg); filter: drop-shadow(0 0 10px rgba(154, 99, 127, 0.7)); }
+            }
+            ha-tile-icon ha-icon {
+              animation: moon-float 4s ease-in-out infinite !important;
+              transform-origin: center;
+              color: #9a637f !important;
+            }
+          ha-tile-info$: |
+            .primary { font-size: 20px; font-weight: 600; color: #f3f1ee; }
+            .secondary {
+              font-size: 32px !important;
+              font-weight: bold !important;
+              line-height: 1.2 !important;
+              color: #9a637f !important;
+            }
+- type: grid
+  cards:
+  - type: entities
+    title: Planning de la semaine
+    entities:
+    - entity: input_boolean.lundi_midi
+    - entity: input_boolean.lundi_soir
+    - entity: input_boolean.mardi_midi
+    - entity: input_boolean.mardi_soir
+    - entity: input_boolean.mercredi_midi
+    - entity: input_boolean.mercredi_soir
+    - entity: input_boolean.jeudi_midi
+    - entity: input_boolean.jeudi_soir
+    - entity: input_boolean.vendredi_midi
+    - entity: input_boolean.vendredi_soir
+    - entity: input_boolean.samedi_midi
+    - entity: input_boolean.samedi_soir
+    - entity: input_boolean.dimanche_midi
+    - entity: input_boolean.dimanche_soir
+- type: grid
+  cards:
+  - type: heading
+    heading: Mise de table
+  - type: horizontal-stack
+    cards:
+    - type: button
+      name: Tout cocher
+      icon: mdi:checkbox-multiple-marked
+      tap_action:
+        action: perform-action
+        perform_action: script.reset_semaine
+    - type: button
+      name: Générer le planning
+      icon: mdi:calendar-week
+      tap_action:
+        action: perform-action
+        perform_action: script.generer_semaine
+  - type: entities
+    title: Compteurs mise de table
+    entities:
+    - entity: counter.table_alice
+      name: Alice
+    - entity: counter.table_bob
+      name: Bob
+    - type: call-service
+      name: Réinitialiser les compteurs
+      icon: mdi:restart
+      service: script.reset_compteurs
+  - type: horizontal-stack
+    cards:
+    - type: custom:flex-table-card
+      title: Semaine (1/2)
+      entities:
+        include:
+        - input_text.lundi_midi
+        - input_text.lundi_soir
+        - input_text.mardi_midi
+        - input_text.mardi_soir
+        - input_text.mercredi_midi
+        - input_text.mercredi_soir
+        - input_text.jeudi_midi
+        - input_text.jeudi_soir
+      columns:
+      - name: Repas
+        data: friendly_name
+        modify: x.replace('Résultat — ', '')
+      - name: Enfant
+        data: state
+        modify: if (x == 'Alice') {'🔵 Alice'} else if (x == 'Bob') {'🟣 Bob'} else {'➖'}
+      css:
+        table+: 'border: 0;'
+        tbody tr:nth-child(even): 'background-color: rgba(0,0,0,0.03);'
+        thead th: 'text-align: left;'
+    - type: custom:flex-table-card
+      title: Semaine (2/2)
+      entities:
+        include:
+        - input_text.vendredi_midi
+        - input_text.vendredi_soir
+        - input_text.samedi_midi
+        - input_text.samedi_soir
+        - input_text.dimanche_midi
+        - input_text.dimanche_soir
+      columns:
+      - name: Repas
+        data: friendly_name
+        modify: x.replace('Résultat — ', '')
+      - name: Enfant
+        data: state
+        modify: if (x == 'Alice') {'🔵 Alice'} else if (x == 'Bob') {'🟣 Bob'} else {'➖'}
+      css:
+        table+: 'border: 0;'
+        tbody tr:nth-child(even): 'background-color: rgba(0,0,0,0.03);'
+        thead th: 'text-align: left;'
+- type: grid
+  cards:
+  - type: heading
+    heading: Lave-vaisselle
+  - type: vertical-stack
+    cards:
+    - type: horizontal-stack
+      cards:
+      - type: button
+        name: Alice a fait
+        icon: mdi:silverware-clean
+        tap_action:
+          action: perform-action
+          perform_action: script.vaisselle_fait_alice
+        card_mod:
+          entity_id:
+          - sensor.prochain_lave_vaisselle
+          style: |
+            ha-card {
+              {% if is_state('sensor.prochain_lave_vaisselle', 'Alice') %}
+              border: 3px solid var(--primary-color);
+              background: rgba(var(--rgb-primary-color), 0.15);
+              transform: scale(1.08);
+              {% else %}
+              opacity: 0.55;
+              {% endif %}
+            }
+            ha-icon {
+              {% if is_state('sensor.prochain_lave_vaisselle', 'Alice') %}
+              --mdc-icon-size: 40px;
+              color: var(--primary-color);
+              {% endif %}
+            }
+            .name {
+              {% if is_state('sensor.prochain_lave_vaisselle', 'Alice') %}
+              font-size: 16px;
+              font-weight: bold;
+              {% endif %}
+            }
+      - type: button
+        name: Bob a fait
+        icon: mdi:silverware-clean
+        tap_action:
+          action: perform-action
+          perform_action: script.vaisselle_fait_bob
+        card_mod:
+          entity_id:
+          - sensor.prochain_lave_vaisselle
+          style: |
+            ha-card {
+              {% if is_state('sensor.prochain_lave_vaisselle', 'Bob') %}
+              border: 3px solid var(--primary-color);
+              background: rgba(var(--rgb-primary-color), 0.15);
+              transform: scale(1.08);
+              {% else %}
+              opacity: 0.55;
+              {% endif %}
+            }
+            ha-icon {
+              {% if is_state('sensor.prochain_lave_vaisselle', 'Bob') %}
+              --mdc-icon-size: 40px;
+              color: var(--primary-color);
+              {% endif %}
+            }
+            .name {
+              {% if is_state('sensor.prochain_lave_vaisselle', 'Bob') %}
+              font-size: 16px;
+              font-weight: bold;
+              {% endif %}
+            }
+    - type: entities
+      title: Compteurs vaisselle
+      entities:
+      - entity: counter.vaisselle_alice
+        name: Alice
+      - entity: counter.vaisselle_bob
+        name: Bob
+      - type: call-service
+        name: Réinitialiser les compteurs
+        icon: mdi:restart
+        service: script.reset_compteurs_vaisselle
